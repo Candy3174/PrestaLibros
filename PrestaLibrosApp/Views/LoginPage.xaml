@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PrestaLibrosApp.ViewModels"
+             x:Class="PrestaLibrosApp.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Entrar">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30,50,30,30" Spacing="14" MaximumWidthRequest="420">
+
+            <Image Source="logo.png" HeightRequest="110" WidthRequest="110" HorizontalOptions="Center" />
+            <Label Text="PrestaLibros" Style="{StaticResource Titulo}" FontSize="30" HorizontalOptions="Center" />
+            <Label Text="Préstamos de la biblioteca" Style="{StaticResource Secundario}" HorizontalOptions="Center" />
+
+            <Entry Placeholder="Usuario" Text="{Binding Usuario}"
+                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Placeholder="Contraseña" Text="{Binding Clave}" IsPassword="True"
+                   ReturnCommand="{Binding EntrarCommand}" />
+
+            <Button Text="Entrar" Command="{Binding EntrarCommand}" />
+
+            <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" />
+            <Label Text="{Binding MensajeError}" TextColor="#C62828" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

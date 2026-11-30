@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PrestaLibrosApp/PrestaLibrosApp.csproj" />
+  <Project Path="PrestaLibrosAPI/PrestaLibrosAPI.csproj" />
+</Solution>

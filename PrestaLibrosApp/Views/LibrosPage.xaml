@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PrestaLibrosApp.ViewModels"
+             xmlns:models="clr-namespace:PrestaLibrosApp.Models"
+             x:Class="PrestaLibrosApp.Views.LibrosPage"
+             x:DataType="vm:LibrosViewModel"
+             Title="Libros">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Cerrar sesión" Command="{Binding SalirCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="16,12" RowSpacing="10">
+
+        <!-- encabezado: saludo segun la hora y la fecha de hoy -->
+        <VerticalStackLayout Grid.Row="0">
+            <Label Text="{Binding Saludo}" Style="{StaticResource Titulo}" />
+            <Label Text="{Binding Fecha}" Style="{StaticResource Secundario}" />
+        </VerticalStackLayout>
+
+        <SearchBar Grid.Row="1" Placeholder="Buscar por título o autor" Text="{Binding Busqueda}" />
+
+        <!-- error con reintentar, indicador de carga y avisos -->
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
+            <Border Style="{StaticResource CajaError}" IsVisible="{Binding HayError}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="{Binding MensajeError}" TextColor="#C62828" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="Reintentar" Command="{Binding CargarCommand}" Padding="12,4" />
+                </Grid>
+            </Border>
+            <ActivityIndicator IsRunning="{Binding Cargando}" IsVisible="{Binding Cargando}" HeightRequest="30" />
+            <Label Text="{Binding Aviso}" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
+        </VerticalStackLayout>
+
+        <!-- LECTOR: pide el libro que tenga seleccionado -->
+        <Button Grid.Row="3" Text="Pedir prestado el libro seleccionado"
+                Command="{Binding PedirCommand}" IsVisible="{Binding EsLector}" />
+
+        <!-- ADMIN: formulario para agregar, editar y borrar -->
+        <Border Grid.Row="3" IsVisible="{Binding EsAdmin}" Padding="12"
+                StrokeShape="RoundRectangle 10" Stroke="{StaticResource Gray200}" BackgroundColor="White">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Catálogo: toca un libro para editarlo o borrarlo" Style="{StaticResource Secundario}" />
+                <Entry Placeholder="Título" Text="{Binding Titulo}" />
+                <Entry Placeholder="Autor" Text="{Binding Autor}" />
+                <Entry Placeholder="Ejemplares" Text="{Binding Ejemplares}" Keyboard="Numeric" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" Text="Nuevo" Command="{Binding NuevoCommand}" Style="{StaticResource BotonSecundario}" />
+                    <Button Grid.Column="1" Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" />
+                    <Button Grid.Column="2" Text="Eliminar" Command="{Binding EliminarCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- el catalogo -->
+        <CollectionView Grid.Row="4" ItemsSource="{Binding Libros}"
+                        SelectionMode="Single" SelectedItem="{Binding LibroSeleccionado}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="20" Spacing="4">
+                    <Label Text="No hay libros para mostrar" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Prueba con otra búsqueda o vuelve a cargar" Style="{StaticResource Secundario}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Libro">
+                    <Border Padding="12" Margin="0,4" StrokeShape="RoundRectangle 10">
+                        <!-- el color de fondo va en los estados para que se note cual esta seleccionado -->
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup Name="CommonStates">
+                                    <VisualState Name="Normal">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="White" />
+                                            <Setter Property="Stroke" Value="{StaticResource Gray200}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Titulo}" FontAttributes="Bold" FontSize="16" />
+                            <Label Text="{Binding Autor}" Style="{StaticResource Secundario}" />
+                            <Label Text="{Binding DisponiblesTexto}" FontSize="13" TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

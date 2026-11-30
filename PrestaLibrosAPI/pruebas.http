@@ -1,0 +1,111 @@
+# Pruebas de la API. Primero corre los dos logins (#2 y #7),
+# las demas toman el token de ahi.
+
+@host = http://localhost:5180
+# @host = https://prestalibros-api.onrender.com
+
+### 0. Esta viva? (no pide token)
+GET {{host}}/api/salud
+
+### 1. PUERTA CERRADA: sin token -> 401
+GET {{host}}/api/prestamos
+
+### 2. Login de Ana (lectora)
+# @name ana
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "usuario": "ana", "clave": "Biblio2026" }
+
+### 3. Prestamos de Ana: solo salen los suyos
+GET {{host}}/api/prestamos
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 4. PUERTA CERRADA: el prestamo 1 es de Luis, con el token de Ana -> 404
+GET {{host}}/api/prestamos/1
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 5. ROLES: Ana no puede ver la lista de usuarios -> 403
+GET {{host}}/api/usuarios
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 6. ROLES: Ana no puede agregar libros -> 403
+POST {{host}}/api/libros
+Authorization: Bearer {{ana.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "Libro pirata", "autor": "Nadie", "ejemplares": 1 }
+
+### 7. Login de la bibliotecaria (admin)
+# @name admin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "usuario": "admin", "clave": "Biblio2026" }
+
+### 8. Admin: lista de usuarios (sin hashes) -> 200
+GET {{host}}/api/usuarios
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### 9. Admin: agregar libro -> 201
+# @name nuevo
+POST {{host}}/api/libros
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "Aura", "autor": "Carlos Fuentes", "ejemplares": 1 }
+
+### 10. Admin: editar ese libro -> 200
+PUT {{host}}/api/libros/{{nuevo.response.body.$.id}}
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "Aura", "autor": "Carlos Fuentes", "ejemplares": 2 }
+
+### 11. Admin: borrarlo -> 204
+DELETE {{host}}/api/libros/{{nuevo.response.body.$.id}}
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### 12. Validacion: libro sin titulo -> 400
+POST {{host}}/api/libros
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{ "titulo": "", "autor": "Alguien", "ejemplares": 1 }
+
+### 13. Catalogo (Pedro Paramo sale con 0 disponibles porque Luis lo tiene)
+GET {{host}}/api/libros
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 14. REGLA: pedir Pedro Paramo (id 2), no quedan ejemplares -> 409
+POST {{host}}/api/prestamos
+Authorization: Bearer {{ana.response.body.$.token}}
+Content-Type: application/json
+
+{ "libroId": 2 }
+
+### 15. Ana pide Rayuela (id 4) -> 201
+# @name prestamo
+POST {{host}}/api/prestamos
+Authorization: Bearer {{ana.response.body.$.token}}
+Content-Type: application/json
+
+{ "libroId": 4 }
+
+### 16. Ana renueva -> 200 (la segunda vez da 409, solo se renueva una vez)
+PUT {{host}}/api/prestamos/{{prestamo.response.body.$.id}}/renovar
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 17. ROLES: Ana no puede registrar devoluciones -> 403
+PUT {{host}}/api/prestamos/{{prestamo.response.body.$.id}}/devolver
+Authorization: Bearer {{ana.response.body.$.token}}
+
+### 18. Admin registra la devolucion -> 200
+PUT {{host}}/api/prestamos/{{prestamo.response.body.$.id}}/devolver
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### 19. Clave incorrecta -> 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "usuario": "ana", "clave": "otra" }
