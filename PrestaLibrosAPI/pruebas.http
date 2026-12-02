@@ -1,8 +1,8 @@
 # Pruebas de la API. Primero corre los dos logins (#2 y #7),
 # las demas toman el token de ahi.
 
-@host = http://localhost:5180
-# @host = https://prestalibros-api.onrender.com
+#@host = http://localhost:5180
+@host = https://prestalibros-api.onrender.com
 
 ### 0. Esta viva? (no pide token)
 GET {{host}}/api/salud

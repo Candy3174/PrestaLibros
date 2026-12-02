@@ -35,6 +35,17 @@ vista lo último que se guardó en SQLite.
 La app usa MVVM: cada pantalla tiene su ViewModel con comandos (`[RelayCommand]`). Los botones
 que no se pueden usar en ese momento se ven deshabilitados porque su comando tiene `CanExecute`.
 
+### Capas
+
+| Capa | Dónde | Qué hace |
+|---|---|---|
+| Vistas | PrestaLibrosApp/Views | Las 3 pantallas en XAML; solo enlazan datos y comandos |
+| ViewModels | PrestaLibrosApp/ViewModels | Estado de cada pantalla y sus comandos |
+| Servicios de la app | PrestaLibrosApp/Services | ApiService y AuthHandler (red), BaseLocal (SQLite), ReglasPrestamo |
+| API | PrestaLibrosAPI/Program.cs | Endpoints, token y roles |
+| Reglas del dominio | PrestaLibrosAPI/Datos/Reglas.cs | Las reglas del préstamo |
+| Datos | PrestaLibrosAPI/Datos (BibliotecaContext) | Acceso a PostgreSQL con EF Core |
+
 ## 3. Modelo de datos
 
 Tres tablas en PostgreSQL. `Prestamos` apunta a las otras dos con llaves foráneas.
