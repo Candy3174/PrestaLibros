@@ -2,18 +2,14 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
-
-    <!-- Colores de la marca: verde biblioteca, dorado y papel -->
-    <Color x:Key="Primary">#2F5D50</Color>
-    <Color x:Key="PrimaryDark">#8CC5B2</Color>
+    <Color x:Key="Primary">#E0187A</Color>
+    <Color x:Key="PrimaryDark">#F27DB4</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#E3EFEA</Color>
-    <Color x:Key="SecondaryDarkText">#8CC5B2</Color>
-    <Color x:Key="Tertiary">#1E3D34</Color>
-    <Color x:Key="Dorado">#D9A441</Color>
-    <Color x:Key="Crema">#FAF7F1</Color>
+    <Color x:Key="Secondary">#FCE4EF</Color>
+    <Color x:Key="SecondaryDarkText">#F27DB4</Color>
+    <Color x:Key="Tertiary">#9C0E52</Color>
+    <Color x:Key="Dorado">#F8CCDF</Color>
+    <Color x:Key="Crema">#FFF7FA</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

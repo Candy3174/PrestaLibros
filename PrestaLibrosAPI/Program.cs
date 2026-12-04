@@ -8,16 +8,11 @@ using PrestaLibrosAPI.Datos;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ================= CONFIGURACION =================
-
-// La cadena de conexion no esta en el codigo: en local sale de user-secrets
-// y en Render de la variable de entorno ConnectionStrings__Biblioteca
 var cadena = builder.Configuration.GetConnectionString("Biblioteca")
     ?? throw new InvalidOperationException("Falta la cadena de conexion 'Biblioteca' (user-secrets o variable de entorno)");
 
 builder.Services.AddDbContext<BibliotecaContext>(o => o.UseNpgsql(cadena));
 
-// La clave con la que se firman los tokens tambien va fuera del repositorio
 var claveJwt = builder.Configuration["Jwt:Clave"]
     ?? throw new InvalidOperationException("Falta Jwt:Clave (user-secrets o variable de entorno Jwt__Clave)");
 if (claveJwt.Length < 32)
@@ -29,7 +24,6 @@ var llave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(claveJwt));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
-        // lo que se revisa en cada token que llega
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -44,7 +38,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization(o =>
 {
-    // solo la bibliotecaria (rol admin) cambia el catalogo y recibe devoluciones
     o.AddPolicy("SoloAdmin", p => p.RequireRole("admin"));
 });
 
@@ -53,12 +46,8 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ================= ENDPOINTS =================
-
-// para saber si la API esta viva (y despertar Render antes de presentar)
 app.MapGet("/api/salud", () => Results.Ok(new { estado = "ok", hora = DateTime.UtcNow }));
 
-// ---------- LOGIN ----------
 app.MapPost("/api/auth/login", async (PeticionLogin pet, BibliotecaContext db) =>
 {
     if (string.IsNullOrWhiteSpace(pet.Usuario) || string.IsNullOrWhiteSpace(pet.Clave))
@@ -66,7 +55,6 @@ app.MapPost("/api/auth/login", async (PeticionLogin pet, BibliotecaContext db) =
 
     var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == pet.Usuario);
 
-    // si no existe o la clave esta mal se responde igual, asi no se puede adivinar quien existe
     if (usuario is null || !BCrypt.Net.BCrypt.Verify(pet.Clave, usuario.ClaveHash))
         return Results.Unauthorized();
 
@@ -93,9 +81,6 @@ app.MapPost("/api/auth/login", async (PeticionLogin pet, BibliotecaContext db) =
     });
 });
 
-// ---------- LIBROS ----------
-
-// el catalogo lo puede ver cualquiera que haya iniciado sesion
 app.MapGet("/api/libros", async (BibliotecaContext db) =>
 {
     var libros = await db.Libros
@@ -106,7 +91,6 @@ app.MapGet("/api/libros", async (BibliotecaContext db) =>
             l.Titulo,
             l.Autor,
             l.Ejemplares,
-            // los disponibles no se guardan, se calculan: ejemplares menos los prestados ahorita
             Disponibles = l.Ejemplares - db.Prestamos.Count(p => p.LibroId == l.Id && p.Estado == EstadoPrestamo.Activo)
         })
         .ToListAsync();
@@ -127,7 +111,7 @@ app.MapPost("/api/libros", async (Libro nuevo, BibliotecaContext db) =>
     var error = ValidarLibro(nuevo);
     if (error is not null) return Results.BadRequest(new { mensaje = error });
 
-    nuevo.Id = 0;   // el id lo pone la base
+    nuevo.Id = 0;
     nuevo.Titulo = nuevo.Titulo.Trim();
     nuevo.Autor = nuevo.Autor.Trim();
     db.Libros.Add(nuevo);
@@ -145,7 +129,6 @@ app.MapPut("/api/libros/{id:int}", async (int id, Libro cambios, BibliotecaConte
     var libro = await db.Libros.FindAsync(id);
     if (libro is null) return Results.NotFound();
 
-    // no se pueden dejar menos ejemplares de los que estan prestados
     int prestados = await db.Prestamos.CountAsync(p => p.LibroId == id && p.Estado == EstadoPrestamo.Activo);
     if (cambios.Ejemplares < prestados)
         return Results.Conflict(new { mensaje = $"Hay {prestados} ejemplares prestados, no puede quedar con menos" });
@@ -167,15 +150,11 @@ app.MapDelete("/api/libros/{id:int}", async (int id, BibliotecaContext db) =>
     if (estaPrestado)
         return Results.Conflict(new { mensaje = "No se puede borrar un libro que alguien tiene prestado" });
 
-    // los prestamos ya devueltos de este libro se borran con el (cascada)
     db.Libros.Remove(libro);
     await db.SaveChangesAsync();
     return Results.NoContent();
 }).RequireAuthorization("SoloAdmin");
 
-// ---------- PRESTAMOS ----------
-
-// un lector solo ve los suyos; la admin ve todos
 app.MapGet("/api/prestamos", async (ClaimsPrincipal yo, BibliotecaContext db) =>
 {
     int miId = IdDelToken(yo);
@@ -206,14 +185,12 @@ app.MapGet("/api/prestamos/{id:int}", async (int id, ClaimsPrincipal yo, Bibliot
 {
     var prestamo = await db.Prestamos.FindAsync(id);
 
-    // si no existe o es de otra persona la respuesta es la misma: 404
     if (prestamo is null || (!yo.IsInRole("admin") && prestamo.UsuarioId != IdDelToken(yo)))
         return Results.NotFound();
 
     return Results.Ok(prestamo);
 }).RequireAuthorization();
 
-// pedir prestado: el dueño del prestamo sale del token, nunca del cuerpo
 app.MapPost("/api/prestamos", async (PeticionPrestamo pet, ClaimsPrincipal yo, BibliotecaContext db) =>
 {
     int miId = IdDelToken(yo);
@@ -247,7 +224,6 @@ app.MapPost("/api/prestamos", async (PeticionPrestamo pet, ClaimsPrincipal yo, B
     return Results.Created($"/api/prestamos/{prestamo.Id}", prestamo);
 }).RequireAuthorization();
 
-// renovar: solo el dueño, y solo si la regla lo deja
 app.MapPut("/api/prestamos/{id:int}/renovar", async (int id, ClaimsPrincipal yo, BibliotecaContext db) =>
 {
     var prestamo = await db.Prestamos.FindAsync(id);
@@ -263,7 +239,6 @@ app.MapPut("/api/prestamos/{id:int}/renovar", async (int id, ClaimsPrincipal yo,
     return Results.Ok(prestamo);
 }).RequireAuthorization();
 
-// devolver: lo registra la bibliotecaria cuando recibe el libro
 app.MapPut("/api/prestamos/{id:int}/devolver", async (int id, BibliotecaContext db) =>
 {
     var prestamo = await db.Prestamos.FindAsync(id);
@@ -278,10 +253,8 @@ app.MapPut("/api/prestamos/{id:int}/devolver", async (int id, BibliotecaContext 
     return Results.Ok(prestamo);
 }).RequireAuthorization("SoloAdmin");
 
-// ---------- USUARIOS (solo admin) ----------
 app.MapGet("/api/usuarios", async (BibliotecaContext db) =>
 {
-    // nunca se manda el hash de la clave
     var usuarios = await db.Usuarios
         .OrderBy(u => u.Nombre)
         .Select(u => new { u.Id, u.NombreUsuario, u.Nombre, u.Rol })
@@ -291,10 +264,6 @@ app.MapGet("/api/usuarios", async (BibliotecaContext db) =>
 
 app.Run();
 
-
-// ================= AUXILIARES =================
-
-// el id del usuario sale del token firmado, no de lo que mande la app
 static int IdDelToken(ClaimsPrincipal yo)
 {
     var valor = yo.FindFirstValue("usuario_id")

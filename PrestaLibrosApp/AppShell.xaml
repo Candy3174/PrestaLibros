@@ -6,12 +6,9 @@
     xmlns:views="clr-namespace:PrestaLibrosApp.Views"
     FlyoutBehavior="Disabled"
     Title="PrestaLibros">
-
-    <!-- El login va fuera de las pestañas -->
     <ShellContent Route="LoginPage"
                   ContentTemplate="{DataTemplate views:LoginPage}" />
 
-    <!-- Las otras dos pantallas son pestañas -->
     <TabBar>
         <ShellContent Title="Libros" Icon="tab_libros.png" Route="LibrosPage"
                       ContentTemplate="{DataTemplate views:LibrosPage}" />

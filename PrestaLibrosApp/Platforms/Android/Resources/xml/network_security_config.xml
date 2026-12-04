@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- http sin cifrar solo hacia la API local (el emulador ve a la PC como 10.0.2.2).
-     Para todo lo demas Android sigue pidiendo https, y Render ya da https. -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">10.0.2.2</domain>

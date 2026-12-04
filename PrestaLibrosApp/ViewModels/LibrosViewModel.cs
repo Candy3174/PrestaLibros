@@ -14,9 +14,7 @@ public partial class LibrosViewModel : ObservableObject
     private readonly SesionActual _sesion;
     private readonly AuthService _auth;
 
-    // _todos tiene el catalogo completo; Libros es lo que se ve despues de buscar
     private List<Libro> _todos = new();
-    // los prestamos del lector, para saber si puede pedir otro libro
     private List<Prestamo> _misPrestamos = new();
 
     public ObservableCollection<Libro> Libros { get; } = new();
@@ -43,7 +41,6 @@ public partial class LibrosViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(EliminarCommand))]
     private Libro? _libroSeleccionado;
 
-    // campos del formulario de la admin
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(GuardarCommand))]
     private string _titulo = "";
@@ -68,13 +65,11 @@ public partial class LibrosViewModel : ObservableObject
         _auth = auth;
     }
 
-    // cada letra que se escribe en la busqueda vuelve a filtrar
     partial void OnBusquedaChanged(string value)
     {
         Filtrar();
     }
 
-    // al tocar un libro, sus datos pasan al formulario (para la admin)
     partial void OnLibroSeleccionadoChanged(Libro? value)
     {
         if (value is null)
@@ -102,12 +97,10 @@ public partial class LibrosViewModel : ObservableObject
         Saludo = ArmarSaludo();
         Fecha = Fechas.Larga(DateTime.Now);
 
-        // 1) primero lo que quedo guardado en SQLite, asi la pantalla no sale vacia
         _todos = await _local.LeerLibrosAsync();
         _misPrestamos = await _local.LeerPrestamosAsync();
         Filtrar();
 
-        // 2) luego lo nuevo del servidor
         try
         {
             Cargando = true;
@@ -116,7 +109,6 @@ public partial class LibrosViewModel : ObservableObject
             _todos = await _api.ObtenerLibrosAsync();
             _misPrestamos = await _api.ObtenerPrestamosAsync();
 
-            // se guarda la copia para la proxima vez
             await _local.GuardarLibrosAsync(_todos);
             await _local.GuardarPrestamosAsync(_misPrestamos);
 
@@ -125,17 +117,14 @@ public partial class LibrosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor. Estás viendo lo último que se guardó.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}. Estás viendo lo último que se guardó.";
         }
         catch (TaskCanceledException)
         {
-            // se paso de los 15 segundos del Timeout (Render dormido, red lenta)
             MensajeError = "El servidor tardó demasiado. Estás viendo lo último que se guardó.";
         }
         catch (Exception ex)
@@ -163,8 +152,6 @@ public partial class LibrosViewModel : ObservableObject
         EliminarCommand.NotifyCanExecuteChanged();
     }
 
-    // ---------- lector ----------
-
     private bool PuedePedir()
     {
         return !EsAdmin
@@ -190,12 +177,10 @@ public partial class LibrosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor, no se pidió el libro.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}, no se pidió el libro.";
         }
         catch (TaskCanceledException)
@@ -204,7 +189,7 @@ public partial class LibrosViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            MensajeError = ex.Message;   // aqui llegan los motivos que manda el servidor (409)
+            MensajeError = ex.Message;
         }
         finally
         {
@@ -215,12 +200,9 @@ public partial class LibrosViewModel : ObservableObject
             await CargarAsync();
     }
 
-    // ---------- admin ----------
-
     [RelayCommand]
     private void Nuevo()
     {
-        // sin libro seleccionado el formulario queda vacio y Guardar agrega uno nuevo
         LibroSeleccionado = null;
         Titulo = "";
         Autor = "";
@@ -266,12 +248,10 @@ public partial class LibrosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor, no se guardó.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}, no se guardó.";
         }
         catch (TaskCanceledException)
@@ -323,12 +303,10 @@ public partial class LibrosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor, no se borró.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}, no se borró.";
         }
         catch (TaskCanceledException)
@@ -350,8 +328,6 @@ public partial class LibrosViewModel : ObservableObject
             await CargarAsync();
         }
     }
-
-    // ---------- sesion ----------
 
     [RelayCommand]
     private async Task SalirAsync()

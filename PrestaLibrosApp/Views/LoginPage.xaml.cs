@@ -12,7 +12,6 @@ public partial class LoginPage : ContentPage
         BindingContext = _vm = vm;
     }
 
-    // si hay una sesion guardada en SQLite se entra directo
     protected override async void OnAppearing()
     {
         base.OnAppearing();

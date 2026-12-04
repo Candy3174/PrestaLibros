@@ -13,13 +13,11 @@ public class Prestamo
     public string LibroTitulo { get; set; } = "";
     public int UsuarioId { get; set; }
     public string UsuarioNombre { get; set; } = "";
-    public DateTime FechaPrestamo { get; set; }      // en UTC
-    public DateTime FechaLimite { get; set; }        // en UTC
+    public DateTime FechaPrestamo { get; set; }
+    public DateTime FechaLimite { get; set; }
     public DateTime? FechaDevolucion { get; set; }
     public int Renovaciones { get; set; }
     public EstadoPrestamo Estado { get; set; }
-
-    // ---- calculados para la pantalla (no van a SQLite ni al servidor) ----
 
     [Ignore, JsonIgnore]
     public bool EstaVencido => ReglasPrestamo.EstaVencido(this);
@@ -47,5 +45,4 @@ public class Prestamo
     }
 }
 
-// mismo orden que en la API (viaja como numero: 0 y 1)
 public enum EstadoPrestamo { Activo, Devuelto }

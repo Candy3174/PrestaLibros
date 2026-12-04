@@ -15,7 +15,6 @@ public partial class PrestamosViewModel : ObservableObject
     private List<Prestamo> _todos = new();
     public ObservableCollection<Prestamo> Prestamos { get; } = new();
 
-    // opciones del Picker de filtro
     public List<string> Filtros { get; } = new() { "Todos", "Activos", "Vencidos", "Devueltos" };
 
     [ObservableProperty] private string _filtro = "Todos";
@@ -65,7 +64,6 @@ public partial class PrestamosViewModel : ObservableObject
         EsAdmin = _sesion.EsAdmin;
         Titulo = EsAdmin ? "Todos los préstamos" : "Mis préstamos";
 
-        // primero lo guardado en SQLite
         _todos = await _local.LeerPrestamosAsync();
         Filtrar();
 
@@ -82,12 +80,10 @@ public partial class PrestamosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor. Estás viendo lo último que se guardó.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}. Estás viendo lo último que se guardó.";
         }
         catch (TaskCanceledException)
@@ -114,7 +110,7 @@ public partial class PrestamosViewModel : ObservableObject
                 "Activos" => p.Estado == EstadoPrestamo.Activo && !p.EstaVencido,
                 "Vencidos" => p.EstaVencido,
                 "Devueltos" => p.Estado == EstadoPrestamo.Devuelto,
-                _ => true   // Todos
+                _ => true
             };
             if (entra)
                 Prestamos.Add(p);
@@ -123,8 +119,6 @@ public partial class PrestamosViewModel : ObservableObject
         RenovarCommand.NotifyCanExecuteChanged();
         DevolverCommand.NotifyCanExecuteChanged();
     }
-
-    // ---------- lector: renovar ----------
 
     private bool PuedeRenovar()
     {
@@ -151,12 +145,10 @@ public partial class PrestamosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor, no se renovó.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}, no se renovó.";
         }
         catch (TaskCanceledException)
@@ -175,8 +167,6 @@ public partial class PrestamosViewModel : ObservableObject
         if (listo)
             await CargarAsync();
     }
-
-    // ---------- admin: registrar devolucion ----------
 
     private bool PuedeDevolver()
     {
@@ -203,12 +193,10 @@ public partial class PrestamosViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No hay conexión con el servidor, no se registró.";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}, no se registró.";
         }
         catch (TaskCanceledException)

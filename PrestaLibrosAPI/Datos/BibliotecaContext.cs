@@ -8,16 +8,12 @@ public class BibliotecaContext : DbContext
     {
     }
 
-    // cada DbSet es una tabla
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Libro> Libros => Set<Libro>();
     public DbSet<Prestamo> Prestamos => Set<Prestamo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Relaciones: cada prestamo es de un libro y de un usuario.
-        // Con esto la base crea las llaves foraneas y no deja guardar
-        // un prestamo de un libro o usuario que no existe.
         modelBuilder.Entity<Prestamo>()
             .HasOne<Libro>()
             .WithMany()
@@ -28,13 +24,10 @@ public class BibliotecaContext : DbContext
             .WithMany()
             .HasForeignKey(p => p.UsuarioId);
 
-        // no puede haber dos cuentas con el mismo nombre de usuario
         modelBuilder.Entity<Usuario>()
             .HasIndex(u => u.NombreUsuario)
             .IsUnique();
 
-        // ---- datos iniciales ----
-        // La clave de las tres cuentas es Biblio2026 (aqui solo va el hash de BCrypt).
         modelBuilder.Entity<Usuario>().HasData(
             new Usuario { Id = 1, NombreUsuario = "admin", Nombre = "Marta", Rol = "admin",
                 ClaveHash = "$2a$11$DJNrTqKBTa6nk8bwXfBAWuh3LVYcBYhvUO0NESoSCzkw1GPAE2sy." },
@@ -55,8 +48,6 @@ public class BibliotecaContext : DbContext
             new Libro { Id = 8, Titulo = "El principito", Autor = "Antoine de Saint-Exupéry", Ejemplares = 2 }
         );
 
-        // Fechas fijas y en UTC (si se usara DateTime.UtcNow cambiaria en cada migracion).
-        // El 1 es de Luis y ya esta vencido; el 2 es de Ana y ya lo devolvio.
         modelBuilder.Entity<Prestamo>().HasData(
             new Prestamo { Id = 1, LibroId = 2, UsuarioId = 3,
                 FechaPrestamo = new DateTime(2026, 11, 10, 16, 0, 0, DateTimeKind.Utc),

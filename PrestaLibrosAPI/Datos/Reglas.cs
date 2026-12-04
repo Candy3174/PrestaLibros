@@ -1,8 +1,5 @@
 namespace PrestaLibrosAPI.Datos;
 
-// Son las mismas reglas que ReglasPrestamo en la app. En la app sirven para
-// deshabilitar botones, pero aqui se vuelven a revisar porque la app solo
-// propone; el que decide es el servidor.
 public static class Reglas
 {
     public const int DiasPrestamo = 7;

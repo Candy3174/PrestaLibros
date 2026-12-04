@@ -5,7 +5,6 @@ namespace PrestaLibrosApp
         public App()
         {
             InitializeComponent();
-            // los colores de la marca estan pensados para tema claro
             UserAppTheme = AppTheme.Light;
         }
 

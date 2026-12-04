@@ -12,8 +12,6 @@
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="16,12" RowSpacing="10">
-
-        <!-- encabezado: saludo segun la hora y la fecha de hoy -->
         <VerticalStackLayout Grid.Row="0">
             <Label Text="{Binding Saludo}" Style="{StaticResource Titulo}" />
             <Label Text="{Binding Fecha}" Style="{StaticResource Secundario}" />
@@ -21,7 +19,6 @@
 
         <SearchBar Grid.Row="1" Placeholder="Buscar por título o autor" Text="{Binding Busqueda}" />
 
-        <!-- error con reintentar, indicador de carga y avisos -->
         <VerticalStackLayout Grid.Row="2" Spacing="6">
             <Border Style="{StaticResource CajaError}" IsVisible="{Binding HayError}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -33,11 +30,9 @@
             <Label Text="{Binding Aviso}" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
         </VerticalStackLayout>
 
-        <!-- LECTOR: pide el libro que tenga seleccionado -->
         <Button Grid.Row="3" Text="Pedir prestado el libro seleccionado"
                 Command="{Binding PedirCommand}" IsVisible="{Binding EsLector}" />
 
-        <!-- ADMIN: formulario para agregar, editar y borrar -->
         <Border Grid.Row="3" IsVisible="{Binding EsAdmin}" Padding="12"
                 StrokeShape="RoundRectangle 10" Stroke="{StaticResource Gray200}" BackgroundColor="White">
             <VerticalStackLayout Spacing="6">
@@ -53,7 +48,6 @@
             </VerticalStackLayout>
         </Border>
 
-        <!-- el catalogo -->
         <CollectionView Grid.Row="4" ItemsSource="{Binding Libros}"
                         SelectionMode="Single" SelectedItem="{Binding LibroSeleccionado}">
             <CollectionView.EmptyView>
@@ -65,7 +59,6 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Libro">
                     <Border Padding="12" Margin="0,4" StrokeShape="RoundRectangle 10">
-                        <!-- el color de fondo va en los estados para que se note cual esta seleccionado -->
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroupList>
                                 <VisualStateGroup Name="CommonStates">

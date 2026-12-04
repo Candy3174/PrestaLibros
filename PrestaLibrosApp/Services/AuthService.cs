@@ -17,8 +17,6 @@ public class AuthService
         _local = local;
     }
 
-    // true = entro. false = usuario o clave incorrectos (401).
-    // Si no hay red o el servidor falla sale una excepcion (la maneja el ViewModel).
     public async Task<bool> EntrarAsync(string usuario, string clave)
     {
         var resp = await _http.PostAsJsonAsync("api/auth/login", new { usuario, clave });
@@ -29,10 +27,8 @@ public class AuthService
         var datos = await resp.Content.ReadFromJsonAsync<RespuestaLogin>();
         if (datos is null) return false;
 
-        // el token va cifrado por el sistema operativo
         await SecureStorage.Default.SetAsync("token", datos.Token);
 
-        // se borra lo que hubiera de otra persona y se guarda la sesion nueva
         await _local.BorrarTodoAsync();
         await _local.GuardarSesionAsync(new SesionGuardada
         {
@@ -43,14 +39,12 @@ public class AuthService
             Expira = datos.Expira
         });
 
-        // para proponerlo la proxima vez en el login
         Preferences.Default.Set("ultimo_usuario", usuario);
 
         LlenarSesion(datos.UsuarioId, datos.Nombre, datos.Rol);
         return true;
     }
 
-    // Al abrir la app: si quedo una sesion guardada y su token no ha vencido, se usa.
     public async Task<bool> RecuperarSesionAsync()
     {
         var guardada = await _local.LeerSesionAsync();

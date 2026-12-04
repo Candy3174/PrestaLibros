@@ -11,7 +11,6 @@
 
         <Label Grid.Row="0" Text="{Binding Titulo}" Style="{StaticResource Titulo}" />
 
-        <!-- filtro por estado -->
         <Picker Grid.Row="1" Title="Mostrar" ItemsSource="{Binding Filtros}" SelectedItem="{Binding Filtro}" />
 
         <VerticalStackLayout Grid.Row="2" Spacing="6">
@@ -25,7 +24,6 @@
             <Label Text="{Binding Aviso}" TextColor="{StaticResource Primary}" FontAttributes="Bold" />
         </VerticalStackLayout>
 
-        <!-- cada rol ve su boton; la regla decide si se puede presionar -->
         <Button Grid.Row="3" Text="Renovar el préstamo seleccionado"
                 Command="{Binding RenovarCommand}" IsVisible="{Binding EsLector}" />
         <Button Grid.Row="3" Text="Registrar devolución"

@@ -14,17 +14,13 @@
 
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-		<!-- Display name -->
 		<ApplicationTitle>PrestaLibros</ApplicationTitle>
 
-		<!-- App Identifier -->
 		<ApplicationId>com.equipo.prestalibros</ApplicationId>
 
-		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
-		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
@@ -35,20 +31,16 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Icono y splash propios: un libro abierto sobre verde -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2F5D50" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2F5D50" BaseSize="160,124" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#FFFFFF" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#E0187A" BaseSize="128,128" />
 
-		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
 		<MauiImage Update="Resources\Images\logo.svg" BaseSize="120,120" />
 		<MauiImage Update="Resources\Images\tab_libros.svg" BaseSize="24,24" />
 		<MauiImage Update="Resources\Images\tab_prestamos.svg" BaseSize="24,24" />
 
-		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 
-		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 

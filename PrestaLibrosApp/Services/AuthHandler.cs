@@ -3,8 +3,6 @@ using System.Net.Http.Headers;
 
 namespace PrestaLibrosApp.Services;
 
-// Se mete en medio de cada peticion de ApiService y le agrega el token.
-// Si el servidor contesta 401 (token vencido o alterado) manda al login.
 public class AuthHandler : DelegatingHandler
 {
     private readonly SesionActual _sesion;

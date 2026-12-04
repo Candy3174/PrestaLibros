@@ -16,12 +16,9 @@ public partial class LoginViewModel : ObservableObject
     public LoginViewModel(AuthService auth)
     {
         _auth = auth;
-        // recordar usuario: se propone el ultimo que entro
         Usuario = Preferences.Default.Get("ultimo_usuario", "");
     }
 
-    // Se llama cada vez que aparece el login. Si hay una sesion guardada
-    // que no ha vencido, entra directo sin pedir la clave otra vez.
     [RelayCommand]
     private async Task RevisarSesionAsync()
     {
@@ -56,17 +53,14 @@ public partial class LoginViewModel : ObservableObject
         }
         catch (HttpRequestException ex) when (ex.StatusCode is null)
         {
-            // no hubo respuesta: sin red o la API apagada
             MensajeError = "No se pudo conectar con el servidor";
         }
         catch (HttpRequestException ex)
         {
-            // si hubo respuesta, pero de error (500, 403...)
             MensajeError = $"El servidor respondió con error {(int?)ex.StatusCode}";
         }
         catch (TaskCanceledException)
         {
-            // se paso de los 15 segundos del Timeout (Render dormido, red lenta)
             MensajeError = "El servidor tardó demasiado en responder, intenta otra vez";
         }
         catch (Exception ex)

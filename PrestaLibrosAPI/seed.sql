@@ -1,8 +1,3 @@
--- seed.sql: recrea la base de PrestaLibros desde cero (tablas, datos de prueba e
--- historial de EF). Deja lo mismo que aplicar la migracion Inicial.
--- Uso: pgAdmin > Query Tool sobre la base, o el SQL Editor de Neon.
--- OJO: borra las tablas si ya existen.
-
 BEGIN;
 
 DROP TABLE IF EXISTS "Prestamos";

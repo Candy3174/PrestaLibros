@@ -12,7 +12,6 @@ public partial class LibrosPage : ContentPage
         BindingContext = _vm = vm;
     }
 
-    // cada vez que se entra a la pestaña se vuelve a cargar
     protected override async void OnAppearing()
     {
         base.OnAppearing();

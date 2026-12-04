@@ -10,7 +10,6 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- color del estado de un prestamo, se usa en la lista de prestamos -->
             <conv:EstadoAColorConverter x:Key="EstadoAColor" />
         </ResourceDictionary>
     </Application.Resources>
